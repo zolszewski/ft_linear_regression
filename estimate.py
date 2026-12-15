@@ -28,6 +28,12 @@ def main():
         theta0, theta1 = load_theta()
         price = predict(theta0, theta1, km)
         print("Estimated price:  ", price)
+    except FileNotFoundError:
+        print("theta.csv not found. Run python3 linear_regression.py first.")
+        sys.exit(1)
+    except ValueError:
+        print("Invalid mileage: please enter a number.")
+        sys.exit(1)
     except Exception as e:
         print(f"Error while processing : {e}")
         sys.exit(1)

@@ -1,7 +1,20 @@
+import os
+import sys
+
 from estimate import predict, load_theta
 from linear_regression import Data, calculate_gradient
-import matplotlib.pyplot as plt 
-import sys
+
+try:
+    import matplotlib.pyplot as plt
+except ModuleNotFoundError:
+    print("Matplotlib is missing. Run 'make plot' to create the environment and install dependencies.")
+    sys.exit(1)
+
+
+PLOT_DIRECTORY = "plots"
+AFFINE_PLOT_FILE = os.path.join(PLOT_DIRECTORY, "affine_function.png")
+THETA_PLOT_FILE = os.path.join(PLOT_DIRECTORY, "theta_evolution.png")
+
 
 def displayRegression(data):
     plt.figure(figsize=(10, 5))
@@ -33,15 +46,16 @@ def displayThetaHistory(data):
 
     plt.legend()
     plt.grid()
-    plt.show()
+    os.makedirs(PLOT_DIRECTORY, exist_ok=True)
+    plt.savefig(THETA_PLOT_FILE, dpi=150, bbox_inches="tight")
+    plt.close()
 
 
 def displayRegressionHistory(data):
 
-    plt.subplot(1, 2, 2)
-
+    plt.figure(figsize=(10, 5))
     plt.title("Affine function")
-    plt.xlabel("Mileage")
+    plt.xlabel("Scaled mileage")
     plt.ylabel("Price")
 
     plt.scatter(
@@ -69,9 +83,9 @@ def displayRegressionHistory(data):
         )
 
     plt.grid()
-
-    plt.tight_layout()
-    plt.show()
+    os.makedirs(PLOT_DIRECTORY, exist_ok=True)
+    plt.savefig(AFFINE_PLOT_FILE, dpi=150, bbox_inches="tight")
+    plt.close()
 
 
 def main():
@@ -79,6 +93,9 @@ def main():
         data = Data()
         theta0, theta1 = calculate_gradient(data)
         displayRegressionHistory(data)
+        displayThetaHistory(data)
+        print("Saved:", AFFINE_PLOT_FILE)
+        print("Saved:", THETA_PLOT_FILE)
 
     except Exception as e:
         print(f"Error while processing : {e}")
